@@ -422,7 +422,7 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;-webkit-use
 .ypost .yim .phim,.ypost .yim .ph0{aspect-ratio:4/5;max-height:420px;width:100%}
 .yact{display:flex;justify-content:space-between;margin-top:8px;color:#536471;font-size:13px;max-width:320px}
 .yact button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;display:flex;gap:4px;align-items:center}
-.yact .rt.on{color:#00ba7c}.yact .lk.on{color:#f91880}
+.yact .rt.on{color:#00ba7c}.yact .lk.on{color:#f91880}.yact .hz{font-style:normal}
 .yrep{margin-top:8px;display:grid;gap:6px}
 .yrep div{font-size:13px;background:#f7f9f9;border-radius:12px;padding:6px 10px}
 .yrep div b{font-size:12px}
@@ -486,6 +486,7 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;-webkit-use
 .iapp.sec .ist b,.iapp.sec .ibio{color:#f2dfe3}
 .iapp.sec .igrid{border-color:#2a1418}
 .iapp.sec .itime{color:#8a6a72}
+.iapp.sec .ahd{border-bottom-color:#2a1418;color:#f2dfe3}.iapp.sec .ahd .bk{color:#fff;font-size:24px;font-weight:700;padding:0 6px}
 .lockpg{padding:40px 24px;text-align:center;font-size:14px;color:#8a6a72}
 .lockpg b{display:block;font-size:40px;margin-bottom:8px}
 .secbadge{font-family:var(--px);font-size:10px;color:#000;background:#ff1744;padding:1px 6px;border-radius:4px}
@@ -1071,7 +1072,7 @@ function yPostHTML(p,i,d,opt={}){const a=p.a==='me'?meAcc():d.yacc[p.a],via=p.vi
   <div class="yt">${esc(p.t).replace(/#(\S+)/g,'<em>#$1</em>')}</div>
   ${p.link?`<div class="ylink" data-link="1"><div class="ylv">▶</div><div><small>youtube.com</small><b>[MPD직캠] 하트샷 재이 직캠 4K 「Curtain Call」</b><span>${p.link}</span></div></div>`:''}
   ${IMS(p).length||p.cc?`<div class="yim" data-i="${i}">${IMS(p).length>1?`<div class="y2">${IMS(p).map(s=>IM(s,'#'+(p.cc||''),p.cc)).join('')}</div>`:IM(IMS(p)[0]||'','#'+(p.cc||''),p.cc)}</div>`:''}
-  <div class="yact"><button class="rp" data-i="${i}">💬 ${(p.rp||[]).length}</button><button class="rt" data-i="${i}">🔁 <span>${p.rt||0}</span></button><button class="lk" data-i="${i}">♥ <span>${p.lk||0}</span></button><button onclick="toast('북마크에 저장했어요')">🔖</button></div>
+  <div class="yact"><button class="rp" data-i="${i}">💬 ${(p.rp||[]).length}</button><button class="rt" data-i="${i}">🔁 <span>${p.rt||0}</span></button><button class="lk" data-i="${i}"><i class="hz">♡</i> <span>${p.lk||0}</span></button><button onclick="toast('북마크에 저장했어요')">🔖</button></div>
   <div class="yrep" id="yr${i}">${(p.rp||[]).map(r=>`<div><b>${esc(r[0])}</b><br>${esc(r[1])}</div>`).join('')}${yState.myRep.filter(r=>r.i==i).map(r=>`<div><b>${esc(meAcc().n)}</b><br>${esc(r.t)}</div>`).join('')}</div>
   <div class="yrin" id="yi${i}"><input placeholder="답글 게시하기"><button data-i="${i}">답글</button></div></div></div></div>`;}
 function yAll(d){return [...yState.mine.map(p=>({...p,a:'me'})),...d.y].map((p,i)=>({p,i}));}
@@ -1150,8 +1151,8 @@ function yBind(R,d){const all=yAll(d),P=i=>all.find(x=>x.i==i).p;
  R.querySelectorAll('.yim').forEach(e=>e.onclick=()=>{const p=P(e.dataset.i);lightbox(CAR(IMS(p),'#'+(p.cc||''),p.cc));});
  R.querySelectorAll('[data-link]').forEach(e=>e.onclick=()=>{const m=byId(yState.id),u=url(m);if(u&&u!=='#'){toast('영상 여는 중… 🎬');setTimeout(()=>window.open(u,'_blank'),600);}else toast('🎬 영상이 아니라… 재이랑 대화하는 곳으로 연결될 예정이에요 ㅋ');});
  R.querySelectorAll('[data-acc]').forEach(e=>e.onclick=()=>{const k=e.dataset.acc;k==='me'?yGo('me'):yGo('acc',k);});
- R.querySelectorAll('.yact .lk,.yact .rt').forEach(b=>{const i=b.dataset.i,isL=b.classList.contains('lk');if((isL?yState.liked:yState.rted)[i])b.classList.add('on');
-  b.onclick=()=>{b.classList.toggle('on');const on=b.classList.contains('on');(isL?yState.liked:yState.rted)[i]=on;const s=b.querySelector('span');s.textContent=bump(s.textContent,on?1:-1);if(!isL&&on)toast('재게시했어요 · 내 프로필 「재게시」에 모여요');};});
+ R.querySelectorAll('.yact .lk,.yact .rt').forEach(b=>{const i=b.dataset.i,isL=b.classList.contains('lk');const hz=b.querySelector('.hz');if((isL?yState.liked:yState.rted)[i]){b.classList.add('on');if(hz)hz.textContent='♥';}
+  b.onclick=()=>{b.classList.toggle('on');const on=b.classList.contains('on');if(hz)hz.textContent=on?'♥':'♡';(isL?yState.liked:yState.rted)[i]=on;const s=b.querySelector('span');s.textContent=bump(s.textContent,on?1:-1);if(!isL&&on)toast('재게시했어요 · 내 프로필 「재게시」에 모여요');};});
  R.querySelectorAll('.yact .rp').forEach(b=>b.onclick=()=>{const x=R.querySelector('#yi'+b.dataset.i);if(x)x.classList.toggle('on');});
  R.querySelectorAll('.yrin button').forEach(b=>b.onclick=()=>{const inp=b.previousElementSibling,t=inp.value.trim();if(!t)return;yState.myRep.push({i:+b.dataset.i,t});R.querySelector('#yr'+b.dataset.i).insertAdjacentHTML('beforeend',`<div><b>${esc(meAcc().n)}</b><br>${esc(t)}</div>`);inp.value='';});}
 
@@ -1237,11 +1238,11 @@ function kakaoTrigger(where){Object.keys(SNS).forEach(id=>{const k=SNS[id].kakao
 function kakaoExtra(id,kind){const k=SNS[id].kakao;if(!k||!k[kind]||kDone[id+kind])return;kDone[id+kind]=1;setTimeout(()=>{pushK(id,k[kind],()=>openKakao(id));kLog[id]=(kLog[id]||k.msgs.map(t=>['he',t]));kLog[id].push(['he',k[kind]]);},2500);}
 const kLog={};
 function openKakao(id){kUnread[id]=0;kBadge();const k=SNS[id].kakao,m=byId(id);kLog[id]=kLog[id]||k.msgs.map(t=>['he',t]);
-  const draw=()=>{if(!$('#kmsgs'))return;$('#kmsgs').innerHTML=kLog[id].map(([w,t])=>w==='me'?`<div class="kr me"><span class="kt">${w==='me'?'1':''}</span><span class="kb">${esc(t)}</span></div>`:w==='ty'?`<div class="kr"><img src="${m.cover}" alt=""><div><div class="kn">${k.saved}</div><span class="kb"><span class="typing"><i></i><i></i><i></i></span></span></div></div>`:`<div class="kr"><img src="${m.cover}" alt=""><div><div class="kn">${k.saved}</div><span class="kb">${esc(t)}</span></div><span class="kt">오전 3:1${Math.min(9,kLog[id].length)}</span></div>`).join('');PH.scrollTop=PH.scrollHeight;};
+  const draw=()=>{if(!$('#kmsgs'))return;let lastHe=-1;kLog[id].forEach(([w],j)=>{if(w!=='me')lastHe=j;});$('#kmsgs').innerHTML=kLog[id].map(([w,t],j)=>w==='me'?`<div class="kr me"><span class="kt" style="color:#f5c400;font-weight:700">${j>lastHe?'1':''}</span><span class="kb">${esc(t)}</span></div>`:w==='ty'?`<div class="kr"><img src="${m.cover}" alt=""><div><div class="kn">${k.saved}</div><span class="kb"><span class="typing"><i></i><i></i><i></i></span></span></div></div>`:`<div class="kr"><img src="${m.cover}" alt=""><div><div class="kn">${k.saved}</div><span class="kb">${esc(t)}</span></div><span class="kt">오전 3:1${Math.min(9,kLog[id].length)}</span></div>`).join('');PH.scrollTop=PH.scrollHeight;};
   openPhone('kapp',`<div class="ahd"><button class="bk" onclick="closePhone()">←</button><b>${k.saved}</b><span>🔍 ☰</span></div><div class="kday"><span>2026년 12월 10일 목요일</span></div><div class="kmsgs" id="kmsgs"></div><div class="kq" id="kq"></div>`);
   const used=new Set();const drawQ=()=>{$('#kq').innerHTML=k.rep.filter(r=>!used.has(r[0])).map(r=>`<button>${r[0]}</button>`).join('')||'<span style="font-size:12px;color:#888">…읽음</span>';
-   $('#kq').querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=k.rep.find(x=>x[0]===b.textContent);used.add(r[0]);kLog[id].push(['me',r[0]]);kLog[id].push(['ty','']);draw();drawQ();
-    setTimeout(()=>{kLog[id].pop();kLog[id].push(['he',r[1]]);draw();},1300);});};
+   $('#kq').querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=k.rep.find(x=>x[0]===b.textContent);used.add(r[0]);kLog[id].push(['me',r[0]]);draw();drawQ();
+    setTimeout(()=>{kLog[id].push(['ty','']);draw();setTimeout(()=>{kLog[id].pop();kLog[id].push(['he',r[1]]);draw();},1300);},900);});};
   draw();drawQ();}
 
 /* feed */
@@ -1255,17 +1256,17 @@ $('#v-feed').innerHTML=FEED.map((p,i)=>{
   const deco=[S.berry(34,'86%','-6px',12),'',S.bear('#fff09a',38,'84%','-8px',10),S.band(52,'76%','-4px',10),S.pheart('#ff5fae',28,'88%','-6px',-8),S.candy(44,'80%','-6px',-10)][i]||'';
   const G=x=>p.glx?x.replace(/■/g,'<i class="gb">■</i>'):x;
   return `<article class="win post ${m?'art':''} ${p.glx?'glx':''}" style="${m?`--pc:${m.pc}`:''}"><div class="tb"><span>${FILE[i]}</span><i>_</i><i>□</i><i>×</i></div>${deco}<div class="wb"><div class="ph">${av}<div><div class="nm">${G(nm)}</div><div class="tm">${G(p.t)}</div></div></div>
-  ${p.glx?'<div class="gwarn">⚠ 손상된 게시물 · 일부 글자를 읽을 수 없습니다</div>':''}<div class="body">${G(p.b)}</div><div class="act"><button class="lk"><b>♥</b> <span>${p.l}</span></button><button class="cmb">💬 ${p.n}</button><button class="shr">↗ 공유</button></div>
+  ${p.glx?'<div class="gwarn">⚠ 손상된 게시물 · 일부 글자를 읽을 수 없습니다</div>':''}<div class="body">${G(p.b)}</div><div class="act"><button class="lk"><b>♡</b> <span>${p.l}</span></button><button class="cmb">💬 ${p.n}</button><button class="shr">↗ 공유</button></div>
   <div class="cm">${cms}<div class="more">댓글 모두 보기</div><div class="cin"><input maxlength="80" placeholder="댓글 달기… (내 화면에만 보여요)"><button>등록</button></div></div></div></article>`;}).join('');
 $('#v-feed').insertAdjacentHTML('afterbegin',`<div class="win cmp"><div class="tb"><span>new_post.txt</span><i>_</i><i>□</i><i>×</i></div><div class="wb"><textarea id="fpt" maxlength="200" placeholder="하트들에게 한마디! (내 화면에만 보여요)"></textarea><div class="row2">닉네임 <input id="fpn" maxlength="10" placeholder="하트"><span style="flex:1"></span><button id="fpb">올리기</button></div></div></div>`);
-const feedBind=root=>{root.querySelectorAll('.act .lk').forEach(b=>b.onclick=()=>{b.classList.toggle('on');const s=b.querySelector('span');s.textContent=bump(s.textContent,b.classList.contains('on')?1:-1);});
+const feedBind=root=>{root.querySelectorAll('.act .lk').forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.querySelector('b').textContent=b.classList.contains('on')?'♥':'♡';const s=b.querySelector('span');s.textContent=bump(s.textContent,b.classList.contains('on')?1:-1);});
  root.querySelectorAll('.act .cmb').forEach(b=>b.onclick=()=>b.closest('.wb').querySelector('.cin input').focus());
  root.querySelectorAll('.act .shr').forEach(b=>b.onclick=()=>toast('링크를 복사했어요 ♡'));
  root.querySelectorAll('.cin').forEach(c=>{const inp=c.querySelector('input'),go=()=>{const t=inp.value.trim();if(!t)return;c.insertAdjacentHTML('beforebegin',`<div class="c mine"><span class="av">🙋</span><div><div class="n">${esc(NICK||'하트')}</div><div class="ct">${esc(t)}</div></div></div>`);inp.value='';};c.querySelector('button').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go();};});};
 feedBind($('#v-feed'));
 $('#fpn').oninput=e=>{NICK=e.target.value.trim();};
 $('#fpb').onclick=()=>{const t=$('#fpt').value.trim();if(!t)return;NICK=$('#fpn').value.trim()||NICK||'하트';
- const el=document.createElement('article');el.className='win post';el.innerHTML=`<div class="tb"><span>my_post.txt</span><i>_</i><i>□</i><i>×</i></div><div class="wb"><div class="ph"><span class="av">🙋</span><div><div class="nm">${esc(NICK)} <span class="badge" style="background:#fff1a0;color:#3b2a55">나</span></div><div class="tm">방금</div></div></div><div class="body">${esc(t)}</div><div class="act"><button class="lk"><b>♥</b> <span>0</span></button><button class="cmb">💬 0</button><button class="shr">↗ 공유</button></div><div class="cm"><div class="cin"><input maxlength="80" placeholder="댓글 달기…"><button>등록</button></div></div></div>`;
+ const el=document.createElement('article');el.className='win post';el.innerHTML=`<div class="tb"><span>my_post.txt</span><i>_</i><i>□</i><i>×</i></div><div class="wb"><div class="ph"><span class="av">🙋</span><div><div class="nm">${esc(NICK)} <span class="badge" style="background:#fff1a0;color:#3b2a55">나</span></div><div class="tm">방금</div></div></div><div class="body">${esc(t)}</div><div class="act"><button class="lk"><b>♡</b> <span>0</span></button><button class="cmb">💬 0</button><button class="shr">↗ 공유</button></div><div class="cm"><div class="cin"><input maxlength="80" placeholder="댓글 달기…"><button>등록</button></div></div></div>`;
  $('.cmp').after(el);feedBind(el);$('#fpt').value='';toast('올렸어요! (내 화면에만 보여요)');};
 
 
